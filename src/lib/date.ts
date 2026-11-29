@@ -1,9 +1,42 @@
+/** ISO weekday: Monday = 1 … Sunday = 7. */
+export type IsoWeekday = 1 | 2 | 3 | 4 | 5 | 6 | 7
+
+export const WEEKDAY_LABEL_VI: Record<IsoWeekday, string> = {
+  1: 'Thứ 2',
+  2: 'Thứ 3',
+  3: 'Thứ 4',
+  4: 'Thứ 5',
+  5: 'Thứ 6',
+  6: 'Thứ 7',
+  7: 'Chủ nhật',
+}
+
 /** Local calendar date as YYYY-MM-DD (not UTC: a 23:30 workout belongs to that evening's date). */
 export function toLocalDateString(date: Date): string {
   const year = date.getFullYear()
   const month = String(date.getMonth() + 1).padStart(2, '0')
   const day = String(date.getDate()).padStart(2, '0')
   return `${year}-${month}-${day}`
+}
+
+/** Parses YYYY-MM-DD as local midnight. */
+export function parseLocalDate(value: string): Date {
+  const [year = 0, month = 1, day = 1] = value.split('-').map(Number)
+  return new Date(year, month - 1, day)
+}
+
+export function addDays(date: Date, days: number): Date {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days)
+}
+
+export function isoWeekday(date: Date): IsoWeekday {
+  const day = date.getDay()
+  return (day === 0 ? 7 : day) as IsoWeekday
+}
+
+/** Monday 00:00 (local) of the week containing `date`. */
+export function startOfIsoWeek(date: Date): Date {
+  return addDays(new Date(date.getFullYear(), date.getMonth(), date.getDate()), 1 - isoWeekday(date))
 }
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000

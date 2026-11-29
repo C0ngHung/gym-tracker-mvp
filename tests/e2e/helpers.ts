@@ -1,4 +1,14 @@
-import { expect, type Page } from '@playwright/test'
+import { expect, type Locator, type Page } from '@playwright/test'
+
+/** Fails if any <input> inside `scope` is too narrow for its text (e.g. "10" shown as "1O"). */
+export async function expectInputsNotClipped(scope: Locator): Promise<void> {
+  const clipped = await scope.locator('input').evaluateAll((inputs) =>
+    inputs
+      .filter((input) => (input as HTMLInputElement).scrollWidth > (input as HTMLInputElement).clientWidth)
+      .map((input) => (input as HTMLInputElement).value),
+  )
+  expect(clipped, 'numeric inputs whose text is clipped').toEqual([])
+}
 
 /** Writes rows straight into the app's IndexedDB (a second connection, like a real user's data would be). */
 export async function putRows(page: Page, store: string, rows: Record<string, unknown>[]): Promise<void> {
