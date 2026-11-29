@@ -25,6 +25,11 @@ export function parseLocalDate(value: string): Date {
   return new Date(year, month - 1, day)
 }
 
+/** dd/MM for display, e.g. "30/11". */
+export function formatDayMonth(date: Date): string {
+  return `${String(date.getDate()).padStart(2, '0')}/${String(date.getMonth() + 1).padStart(2, '0')}`
+}
+
 export function addDays(date: Date, days: number): Date {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days)
 }

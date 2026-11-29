@@ -29,6 +29,7 @@ test.describe('Session runner — Upper A', () => {
     // Block 1: checklist, with the morning/evening toggle.
     await expect(page.getByRole('heading', { name: 'Khởi động & mở khớp' })).toBeVisible()
     await expect(page.getByText('Tránh caffeine quá trễ.')).toBeVisible()
+    await expectNoHorizontalOverflow(page) // Block 1
     await page.getByRole('radio', { name: 'Sáng sớm' }).click()
     await expect(page.getByText(/Ăn nhẹ dễ tiêu trước tập 30–45 phút/)).toBeVisible()
     await expect(page.getByText('15 phút', { exact: true })).toBeVisible()

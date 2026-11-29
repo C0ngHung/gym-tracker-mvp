@@ -64,7 +64,22 @@ export async function deleteDatabase(page: Page): Promise<void> {
   )
 }
 
+/**
+ * Fails if anything is wider than the device. Compares against Playwright's configured viewport,
+ * NOT window.innerWidth: under mobile emulation Chrome zooms out to fit overflowing content, which
+ * grows innerWidth along with scrollWidth and would hide the problem.
+ */
 export async function expectNoHorizontalOverflow(page: Page): Promise<void> {
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
-  expect(overflow).toBeLessThanOrEqual(0)
+  const deviceWidth = page.viewportSize()?.width ?? 0
+  const { scrollWidth, offenders } = await page.evaluate((limit) => {
+    const wide = [...document.querySelectorAll('body *')]
+      .filter((element) => {
+        const rect = element.getBoundingClientRect()
+        return rect.width > 0 && rect.right > limit + 0.5
+      })
+      .slice(0, 6)
+      .map((element) => `${element.tagName.toLowerCase()}.${String(element.className).slice(0, 48)} right=${Math.round(element.getBoundingClientRect().right)}`)
+    return { scrollWidth: document.documentElement.scrollWidth, offenders: wide }
+  }, deviceWidth)
+  expect(scrollWidth, `wider than the ${deviceWidth}px device; offenders: ${offenders.join(' | ')}`).toBeLessThanOrEqual(deviceWidth)
 }

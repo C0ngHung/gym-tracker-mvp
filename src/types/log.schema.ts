@@ -61,7 +61,7 @@ const feelSchema = z.object({
   note: z.string().optional(),
 })
 
-const lowerBackSchema = z.enum(['none', 'mild', 'lasting'])
+export const lowerBackSchema = z.enum(['none', 'mild', 'lasting'])
 
 export const checkInSchema = z.object({
   id: idSchema,
@@ -83,3 +83,4 @@ export type Session = z.infer<typeof sessionSchema>
 export type SetLog = z.infer<typeof setLogSchema>
 export type BodyWeight = z.infer<typeof bodyWeightSchema>
 export type CheckIn = z.infer<typeof checkInSchema>
+export type LowerBackFatigue = z.infer<typeof lowerBackSchema>

@@ -9,7 +9,8 @@ type SegmentedOption<T extends string> = {
 type SegmentedControlProps<T extends string> = {
   label: string
   options: readonly SegmentedOption<T>[]
-  value: T
+  /** `null` = nothing chosen yet (the first option stays reachable by Tab). */
+  value: T | null
   onChange: (value: T) => void
   className?: string
 }
@@ -49,7 +50,7 @@ export function SegmentedControl<T extends string>({
             type="button"
             role="radio"
             aria-checked={selected}
-            tabIndex={selected ? 0 : -1}
+            tabIndex={selected || (value === null && index === 0) ? 0 : -1}
             onClick={() => onChange(option.value)}
             onKeyDown={(event) => handleKeyDown(event, index)}
             className={cn(

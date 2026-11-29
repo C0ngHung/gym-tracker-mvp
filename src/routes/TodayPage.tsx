@@ -1,5 +1,6 @@
 import { PageHeader } from '@/components/ui/PageHeader'
 import { BackupReminder } from '@/features/backup/BackupReminder'
+import { CheckInReminder } from '@/features/review/CheckInReminder'
 import { ActiveSessionCard } from '@/features/schedule/ActiveSessionCard'
 import { NextSessionCard } from '@/features/schedule/NextSessionCard'
 import { ScheduleModeSwitch } from '@/features/schedule/ScheduleModeSwitch'
@@ -22,6 +23,7 @@ export function TodayPage() {
     <div className="mx-auto flex max-w-md flex-col gap-4">
       <PageHeader title="Hôm nay" subtitle={subtitle} />
       <BackupReminder />
+      <CheckInReminder />
 
       {activeSession ? <ActiveSessionCard session={activeSession} /> : <TodayCard overview={overview} onStart={startSession} />}
 
