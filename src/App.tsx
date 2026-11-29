@@ -1,4 +1,6 @@
-// Blank shell — UI is built after DESIGN.md exists (Phase 1).
+import { UiPreview } from '@/dev/UiPreview'
+
+// Temporary: renders the primitives preview until the router lands (Phase 4).
 export default function App() {
-  return <main>Gym Tracker</main>
+  return <UiPreview />
 }
