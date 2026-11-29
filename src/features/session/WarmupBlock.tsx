@@ -1,6 +1,7 @@
 import { Banner } from '@/components/ui/Banner'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
+import { CheckboxRow } from '@/components/ui/CheckboxRow'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import { getExercise } from '@/data/catalog'
 import { getWarmup } from '@/data/warmups'
@@ -68,29 +69,12 @@ export function WarmupBlock({ session, template, onNext }: WarmupBlockProps) {
           return (
             <li key={item.id}>
               <Card className="flex flex-col gap-2">
-                <button
-                  type="button"
-                  role="checkbox"
-                  aria-checked={done}
-                  onClick={() => toggle(item.id)}
-                  className="flex min-h-14 w-full items-center gap-3 text-left"
-                >
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      'flex size-8 shrink-0 items-center justify-center rounded-sm border-2 text-label-lg font-bold',
-                      done ? 'border-accent bg-accent text-on-accent' : 'border-border-strong text-transparent',
-                    )}
-                  >
-                    ✓
-                  </span>
-                  <span className="min-w-0">
-                    <span className={cn('block text-label-lg font-semibold', done && 'text-on-surface-muted')}>{title}</span>
-                    {item.kind === 'exercise' ? (
-                      <span className="block text-body-sm text-on-surface-muted">{item.prescriptionVi}</span>
-                    ) : null}
-                  </span>
-                </button>
+                <CheckboxRow checked={done} onChange={() => toggle(item.id)}>
+                  <span className={cn('block', done && 'text-on-surface-muted')}>{title}</span>
+                  {item.kind === 'exercise' ? (
+                    <span className="block text-body-sm font-normal text-on-surface-muted">{item.prescriptionVi}</span>
+                  ) : null}
+                </CheckboxRow>
 
                 {item.kind === 'exercise' ? (
                   <>

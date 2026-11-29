@@ -1,27 +1,36 @@
+import { lazy, Suspense } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router'
 import { AppLayout } from '@/components/layout/AppLayout'
-import { UiPreview } from '@/dev/UiPreview'
 import { RestTimerProvider } from '@/features/rest-timer/RestTimerProvider'
-import { BodyPage } from '@/routes/BodyPage'
-import { ReviewPage } from '@/routes/ReviewPage'
 import { SessionPage } from '@/routes/SessionPage'
-import { SettingsPage } from '@/routes/SettingsPage'
 import { TodayPage } from '@/routes/TodayPage'
+
+// Today and the session runner are the gym-floor hot path and stay in the main bundle. The rest
+// (charts, check-in form, backup/import) load on demand; the service worker precaches them all,
+// so they still open offline.
+const BodyPage = lazy(() => import('@/routes/BodyPage').then((module) => ({ default: module.BodyPage })))
+const ReviewPage = lazy(() => import('@/routes/ReviewPage').then((module) => ({ default: module.ReviewPage })))
+const SettingsPage = lazy(() => import('@/routes/SettingsPage').then((module) => ({ default: module.SettingsPage })))
+const UiPreview = import.meta.env.DEV
+  ? lazy(() => import('@/dev/UiPreview').then((module) => ({ default: module.UiPreview })))
+  : null
 
 export default function App() {
   return (
     <RestTimerProvider>
       <BrowserRouter>
-        <Routes>
-          <Route element={<AppLayout />}>
-            <Route index element={<TodayPage />} />
-            <Route path="session/:id" element={<SessionPage />} />
-            <Route path="body" element={<BodyPage />} />
-            <Route path="review" element={<ReviewPage />} />
-            <Route path="settings" element={<SettingsPage />} />
-            {import.meta.env.DEV ? <Route path="dev/ui" element={<UiPreview />} /> : null}
-          </Route>
-        </Routes>
+        <Suspense fallback={null}>
+          <Routes>
+            <Route element={<AppLayout />}>
+              <Route index element={<TodayPage />} />
+              <Route path="session/:id" element={<SessionPage />} />
+              <Route path="body" element={<BodyPage />} />
+              <Route path="review" element={<ReviewPage />} />
+              <Route path="settings" element={<SettingsPage />} />
+              {UiPreview ? <Route path="dev/ui" element={<UiPreview />} /> : null}
+            </Route>
+          </Routes>
+        </Suspense>
       </BrowserRouter>
     </RestTimerProvider>
   )

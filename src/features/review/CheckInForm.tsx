@@ -77,6 +77,7 @@ export function CheckInForm() {
               <span className="text-label-sm font-semibold text-on-surface-muted">{name}</span>
               <input
                 type="text"
+        autoComplete="off"
                 value={draft.imbalance[exerciseId] ?? ''}
                 onChange={(event) => setDraft({ ...draft, imbalance: { ...draft.imbalance, [exerciseId]: event.target.value } })}
                 className={textInputClassName}
@@ -93,6 +94,7 @@ export function CheckInForm() {
         <input
           id={notesId}
           type="text"
+        autoComplete="off"
           value={draft.notes}
           onChange={(event) => setDraft({ ...draft, notes: event.target.value })}
           className={textInputClassName}

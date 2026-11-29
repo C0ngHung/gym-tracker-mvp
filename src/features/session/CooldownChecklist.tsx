@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { Card } from '@/components/ui/Card'
+import { CheckboxRow } from '@/components/ui/CheckboxRow'
 import { COOLDOWN_MINUTES, cooldownStretches } from '@/data/cardio'
 import { getExercise } from '@/data/catalog'
-import { cn } from '@/lib/cn'
 import { VideoLinkButton } from './VideoLinkButton'
 
 /** Last 5 minutes of Block 3: Doorway Pec Stretch and a hip-flexor stretch, 30s per side each. */
@@ -26,29 +26,12 @@ export function CooldownChecklist() {
           const title = stretch.exerciseIds.map((id) => getExercise(id).nameEn).join(' / ')
           return (
             <li key={stretch.id} className="flex flex-col gap-1">
-              <button
-                type="button"
-                role="checkbox"
-                aria-checked={checked}
-                onClick={() => toggle(stretch.id)}
-                className="flex min-h-14 w-full items-center gap-3 text-left"
-              >
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    'flex size-8 shrink-0 items-center justify-center rounded-sm border-2 text-label-lg font-bold',
-                    checked ? 'border-accent bg-accent text-on-accent' : 'border-border-strong text-transparent',
-                  )}
-                >
-                  ✓
+              <CheckboxRow checked={checked} onChange={() => toggle(stretch.id)}>
+                <span className="block">{title}</span>
+                <span className="block text-body-sm font-normal text-on-surface-muted">
+                  {stretch.seconds} giây{stretch.perSide ? '/bên' : ''}
                 </span>
-                <span>
-                  <span className="block text-label-lg font-semibold">{title}</span>
-                  <span className="block text-body-sm text-on-surface-muted">
-                    {stretch.seconds} giây{stretch.perSide ? '/bên' : ''}
-                  </span>
-                </span>
-              </button>
+              </CheckboxRow>
               <div className="flex flex-wrap gap-x-4">
                 {stretch.exerciseIds.map((id) => (
                   <VideoLinkButton key={id} exerciseId={id} />

@@ -8,7 +8,7 @@ import { TodayCard } from '@/features/schedule/TodayCard'
 import { useScheduleOverview } from '@/features/schedule/useScheduleOverview'
 import { useStartSession } from '@/features/schedule/useStartSession'
 import { WeekStrip } from '@/features/schedule/WeekStrip'
-import { isoWeekday, WEEKDAY_LABEL_VI } from '@/lib/date'
+import { formatDayMonth, isoWeekday, WEEKDAY_LABEL_VI } from '@/lib/date'
 
 export function TodayPage() {
   const overview = useScheduleOverview()
@@ -17,7 +17,7 @@ export function TodayPage() {
   if (!overview) return null
 
   const { today, settings, activeSession, week, nextTemplate, nextDate } = overview
-  const subtitle = `${WEEKDAY_LABEL_VI[isoWeekday(today)]}, ${String(today.getDate()).padStart(2, '0')}/${String(today.getMonth() + 1).padStart(2, '0')}`
+  const subtitle = `${WEEKDAY_LABEL_VI[isoWeekday(today)]}, ${formatDayMonth(today)}`
 
   return (
     <div className="mx-auto flex max-w-md flex-col gap-4">

@@ -25,9 +25,17 @@ export function parseLocalDate(value: string): Date {
   return new Date(year, month - 1, day)
 }
 
-/** dd/MM for display, e.g. "30/11". */
+const dayMonthFormat = new Intl.DateTimeFormat('vi-VN', { day: 'numeric', month: 'numeric' })
+const fullDateFormat = new Intl.DateTimeFormat('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' })
+
+/** Locale-formatted day/month for display, e.g. "30/11" or "5/1". */
 export function formatDayMonth(date: Date): string {
-  return `${String(date.getDate()).padStart(2, '0')}/${String(date.getMonth() + 1).padStart(2, '0')}`
+  return dayMonthFormat.format(date)
+}
+
+/** Locale-formatted full date from a YYYY-MM-DD string, e.g. "30/11/2026". */
+export function formatFullDate(localDate: string): string {
+  return fullDateFormat.format(parseLocalDate(localDate))
 }
 
 export function addDays(date: Date, days: number): Date {

@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { NumberStepper } from '@/components/ui/NumberStepper'
 import { upsertBodyWeight } from '@/db/bodyWeights.repo'
-import { toLocalDateString } from '@/lib/date'
+import { formatFullDate, toLocalDateString } from '@/lib/date'
 import { formatDecimal } from '@/lib/number'
 
 const MIN_KG = 30
@@ -35,7 +35,7 @@ export function WeightLogForm({ initialKg }: WeightLogFormProps) {
     setFailed(false)
     try {
       await upsertBodyWeight({ date, kg, note })
-      setSaved(`Đã lưu ${formatDecimal(kg)} kg cho ngày ${date.split('-').reverse().join('/')}.`)
+      setSaved(`Đã lưu ${formatDecimal(kg)} kg cho ngày ${formatFullDate(date)}.`)
       setNote('')
     } catch {
       setSaved(null)
@@ -71,7 +71,7 @@ export function WeightLogForm({ initialKg }: WeightLogFormProps) {
         <label htmlFor={noteId} className="text-label-sm font-semibold text-on-surface-muted">
           Ghi chú (không bắt buộc)
         </label>
-        <input id={noteId} type="text" value={note} onChange={(event) => setNote(event.target.value)} className={inputClassName} />
+        <input id={noteId} type="text" autoComplete="off" value={note} onChange={(event) => setNote(event.target.value)} className={inputClassName} />
       </div>
 
       <Button variant="primary" block disabled={!canSave} onClick={() => void handleSave()}>

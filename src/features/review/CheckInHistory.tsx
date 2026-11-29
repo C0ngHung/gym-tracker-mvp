@@ -3,13 +3,14 @@ import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { getExercise } from '@/data/catalog'
 import { deleteCheckIn } from '@/db/checkIns.repo'
+import { formatFullDate } from '@/lib/date'
 import type { CheckIn, LowerBackFatigue } from '@/types/log.schema'
 
 const LOWER_BACK_VI: Record<LowerBackFatigue, string> = { none: 'không', mild: 'hơi mỏi', lasting: 'mỏi kéo dài' }
 
 function Entry({ checkIn }: { checkIn: CheckIn }) {
   const [confirming, setConfirming] = useState(false)
-  const label = checkIn.date.split('-').reverse().join('/')
+  const label = formatFullDate(checkIn.date)
   const imbalance = Object.entries(checkIn.imbalanceNotes)
 
   return (

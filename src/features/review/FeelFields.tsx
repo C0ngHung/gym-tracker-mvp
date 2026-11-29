@@ -35,6 +35,7 @@ export function FeelFields({ title, value, onChange }: FeelFieldsProps) {
       <input
         id={noteId}
         type="text"
+        autoComplete="off"
         value={value.note}
         onChange={(event) => onChange({ ...value, note: event.target.value })}
         className="h-12 rounded-md border border-border-strong bg-surface-raised px-3 text-body-md"

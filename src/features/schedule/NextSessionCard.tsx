@@ -1,6 +1,6 @@
 import { Card } from '@/components/ui/Card'
 import { getSessionTemplate } from '@/data/templates'
-import { isoWeekday, parseLocalDate, WEEKDAY_LABEL_VI } from '@/lib/date'
+import { formatDayMonth, isoWeekday, parseLocalDate, WEEKDAY_LABEL_VI } from '@/lib/date'
 import type { SessionTemplateId } from '@/types/exercise.types'
 
 type NextSessionCardProps = {
@@ -12,7 +12,7 @@ type NextSessionCardProps = {
 export function NextSessionCard({ templateId, date }: NextSessionCardProps) {
   const template = getSessionTemplate(templateId)
   const day = parseLocalDate(date)
-  const label = `${WEEKDAY_LABEL_VI[isoWeekday(day)]} ${String(day.getDate()).padStart(2, '0')}/${String(day.getMonth() + 1).padStart(2, '0')}`
+  const label = `${WEEKDAY_LABEL_VI[isoWeekday(day)]} ${formatDayMonth(day)}`
 
   return (
     <Card className="flex flex-col gap-1">

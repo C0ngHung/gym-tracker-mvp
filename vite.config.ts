@@ -42,6 +42,19 @@ export default defineConfig({
       },
     }),
   ],
+  build: {
+    rolldownOptions: {
+      output: {
+        // Long-lived vendor chunks: after a deploy only the (small) app chunk is re-downloaded.
+        codeSplitting: {
+          groups: [
+            { name: 'react-vendor', test: /[\\/]node_modules[\\/](react|react-dom|scheduler|react-router)[\\/]/, priority: 20 },
+            { name: 'data-vendor', test: /[\\/]node_modules[\\/](dexie|dexie-react-hooks|zod)[\\/]/, priority: 10 },
+          ],
+        },
+      },
+    },
+  },
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },

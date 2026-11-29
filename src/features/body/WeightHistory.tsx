@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { deleteBodyWeight } from '@/db/bodyWeights.repo'
+import { formatFullDate } from '@/lib/date'
 import { formatDecimal } from '@/lib/number'
 import type { BodyWeight } from '@/types/log.schema'
 
@@ -9,7 +10,7 @@ const ENTRIES_SHOWN = 10
 
 function Row({ entry }: { entry: BodyWeight }) {
   const [confirming, setConfirming] = useState(false)
-  const label = entry.date.split('-').reverse().join('/')
+  const label = formatFullDate(entry.date)
 
   return (
     <li className="flex min-h-12 items-center justify-between gap-2">

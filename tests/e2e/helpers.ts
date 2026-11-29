@@ -10,8 +10,25 @@ export async function expectInputsNotClipped(scope: Locator): Promise<void> {
   expect(clipped, 'numeric inputs whose text is clipped').toEqual([])
 }
 
+/**
+ * Waits until the APP has created and upgraded its own database (Dexie versions are > 1).
+ * Polled from Node: Playwright's page-side waitForFunction treats a returned Promise as truthy,
+ * and under a faked clock its rAF polling does not tick. Opening the database any earlier would
+ * make the test create an empty one, whose open connection then blocks the app's upgrade.
+ */
+export async function waitForAppDatabase(page: Page): Promise<void> {
+  await expect
+    .poll(
+      () =>
+        page.evaluate(async () => (await indexedDB.databases()).some((database) => database.name === 'gym-tracker' && (database.version ?? 0) > 1)),
+      { message: 'app database was never created', timeout: 10_000 },
+    )
+    .toBe(true)
+}
+
 /** Writes rows straight into the app's IndexedDB (a second connection, like a real user's data would be). */
 export async function putRows(page: Page, store: string, rows: Record<string, unknown>[]): Promise<void> {
+  await waitForAppDatabase(page)
   await page.evaluate(
     ([storeName, items]) =>
       new Promise<void>((resolve, reject) => {
@@ -19,13 +36,22 @@ export async function putRows(page: Page, store: string, rows: Record<string, un
         request.onerror = () => reject(request.error)
         request.onsuccess = () => {
           const idb = request.result
-          const tx = idb.transaction(storeName as string, 'readwrite')
-          for (const item of items as Record<string, unknown>[]) tx.objectStore(storeName as string).put(item)
-          tx.oncomplete = () => {
+          try {
+            const tx = idb.transaction(storeName as string, 'readwrite')
+            for (const item of items as Record<string, unknown>[]) tx.objectStore(storeName as string).put(item)
+            tx.oncomplete = () => {
+              idb.close()
+              resolve()
+            }
+            tx.onerror = () => {
+              idb.close()
+              reject(tx.error)
+            }
+          } catch (error) {
+            // Never leave the connection open: it would block the app's own upgrade.
             idb.close()
-            resolve()
+            reject(error)
           }
-          tx.onerror = () => reject(tx.error)
         }
       }),
     [store, rows] as const,
@@ -33,6 +59,7 @@ export async function putRows(page: Page, store: string, rows: Record<string, un
 }
 
 export async function countRows(page: Page, store: string): Promise<number> {
+  await waitForAppDatabase(page)
   return page.evaluate(
     (storeName) =>
       new Promise<number>((resolve, reject) => {
@@ -40,12 +67,20 @@ export async function countRows(page: Page, store: string): Promise<number> {
         request.onerror = () => reject(request.error)
         request.onsuccess = () => {
           const idb = request.result
-          const countRequest = idb.transaction(storeName, 'readonly').objectStore(storeName).count()
-          countRequest.onsuccess = () => {
+          try {
+            const countRequest = idb.transaction(storeName, 'readonly').objectStore(storeName).count()
+            countRequest.onsuccess = () => {
+              idb.close()
+              resolve(countRequest.result)
+            }
+            countRequest.onerror = () => {
+              idb.close()
+              reject(countRequest.error)
+            }
+          } catch (error) {
             idb.close()
-            resolve(countRequest.result)
+            reject(error)
           }
-          countRequest.onerror = () => reject(countRequest.error)
         }
       }),
     store,

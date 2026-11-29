@@ -47,7 +47,7 @@ test.describe('Body weight', () => {
     await expect(history.getByText('60.6 kg')).toHaveCount(0)
 
     // Two-step delete.
-    await page.getByRole('button', { name: 'Xóa lần cân ngày 02/12' }).click()
+    await page.getByRole('button', { name: 'Xóa lần cân ngày 02/12/2026' }).click()
     await page.getByRole('button', { name: 'Xóa', exact: true }).click()
     await expect(page.getByText('Tuần này: 1/3 lần cân')).toBeVisible()
   })
