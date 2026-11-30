@@ -1,180 +1,82 @@
 ---
 name: testing-patterns
-description: Testing patterns and principles. Unit, integration, mocking strategies.
-when_to_use: "When writing unit tests, integration tests, choosing testing frameworks, or implementing mocking strategies."
-allowed-tools: Read, Write, Edit, Glob, Grep, Bash
-version: 1.0.0
+description: Unit and integration testing patterns for this Vitest + Testing Library + fake-indexeddb codebase, including generating tests for a file or feature and running the suite. Use when writing, fixing, or running tests, or choosing what to mock.
 ---
 
 # Testing Patterns
 
-> Principles for reliable test suites.
+> Principles for reliable test suites, applied to this repo's Vitest setup. For browser flows see `webapp-testing`.
 
----
+## Running tests
 
-## 1. Testing Pyramid
+| Goal | Command |
+|---|---|
+| All unit/integration tests | `npm test` (Vitest, jsdom, `fake-indexeddb/auto` via `src/test-setup.ts`) |
+| One file | `npx vitest run src/domain/progression.test.ts` |
+| One test by name | `npx vitest run -t "name fragment"` |
+| Watch mode | `npm run test:watch` |
+
+Tests live next to the code as `src/**/*.test.{ts,tsx}`; pure rules in `src/domain/` each have a colocated test.
+
+## Generating tests for a file or feature
+
+1. **Analyze**: list the exported functions, their inputs, edge cases, and the dependencies to fake.
+2. **Plan cases**: happy path, error/invalid input, edge cases (empty, boundary, midnight/date rollover), integration if several modules cooperate.
+3. **Write** with the existing patterns of neighboring tests; do not introduce a new style.
+4. **Run** the new file, then `npm test`. Show real output.
+
+## Testing pyramid
 
 ```
-        /\          E2E (Few)
-       /  \         Critical flows
-      /----\
-     /      \       Integration (Some)
-    /--------\      API, DB queries
-   /          \
-  /------------\    Unit (Many)
-                    Functions, classes
+        /\          E2E (few)          Playwright, critical flows
+       /  \
+      /----\        Integration (some) repositories + Dexie, hooks, components
+     /      \
+    /--------\      Unit (many)        src/domain pure rules
 ```
 
----
+## Repo conventions
 
-## 2. AAA Pattern
+- **Dexie repositories** take an injectable `db: GymDb = defaultDb` as the last argument. Tests create a fresh instance per test: `new GymDb(\`<area>-test-${++counter}\`)`, as in `src/db/sessions.repo.test.ts`.
+- **Domain code is pure**: no mocks needed, pass plain data.
+- **Zod schemas** in `src/types/log.schema.ts` are the source of truth for stored shapes; test parsing of valid and invalid records.
+- **Components**: Testing Library queries by role/label (the UI is Vietnamese, so assert on the actual Vietnamese strings or on roles, not English).
+- **Backup**: changes to stored shapes need a `BACKUP_MIGRATIONS` step and a test (`src/features/backup/backup.test.ts`).
+- Warm-ups are never logged; only working sets go into `setLogs`.
+
+## AAA pattern
 
 | Step | Purpose |
-|------|---------|
-| **Arrange** | Set up test data |
-| **Act** | Execute code under test |
-| **Assert** | Verify outcome |
+|---|---|
+| Arrange | Set up data (fresh `GymDb`, fixtures) |
+| Act | Execute the code under test |
+| Assert | Verify the outcome |
 
----
+## What to mock
 
-## 3. Test Type Selection
+| Mock | Do not mock |
+|---|---|
+| Time and randomness (`vi.useFakeTimers`, fixed dates) | The code under test |
+| Network (`fetch`) | Pure functions |
+| Browser APIs missing in jsdom | IndexedDB (use `fake-indexeddb`, which is real enough) |
 
-### When to Use Each
+Test types: stub (fixed value), spy (track calls), fake (simplified working implementation). Prefer fakes over mocks with expectations.
 
-| Type | Best For | Speed |
-|------|----------|-------|
-| **Unit** | Pure functions, logic | Fast (<100ms) |
-| **Integration** | API, DB, services | Medium |
-| **E2E** | Critical user flows | Slow |
+## Best practices
 
----
+- Test behavior, not implementation.
+- Independent tests: no order dependency, reset state per test.
+- One reason to fail per test; descriptive names ("should reject a set with negative reps").
+- Realistic, minimal data; share fixtures via factories.
+- Never ignore a flaky test; find the root cause (usually time, async, or shared DB state).
 
-## 4. Unit Test Principles
+## Anti-patterns
 
-### Good Unit Tests
+| Do not | Do |
+|---|---|
+| Assert on internals | Assert on observable behavior |
+| Copy-paste setup | Use factories |
+| Share a DB between tests | One fresh `GymDb` each |
+| Skip or delete a failing test | Fix the cause |
 
-| Principle | Meaning |
-|-----------|---------|
-| Fast | < 100ms each |
-| Isolated | No external deps |
-| Repeatable | Same result always |
-| Self-checking | No manual verification |
-| Timely | Written with code |
-
-### What to Unit Test
-
-| Test | Don't Test |
-|------|------------|
-| Business logic | Framework code |
-| Edge cases | Third-party libs |
-| Error handling | Simple getters |
-
----
-
-## 5. Integration Test Principles
-
-### What to Test
-
-| Area | Focus |
-|------|-------|
-| API endpoints | Request/response |
-| Database | Queries, transactions |
-| External services | Contracts |
-
-### Setup/Teardown
-
-| Phase | Action |
-|-------|--------|
-| Before All | Connect resources |
-| Before Each | Reset state |
-| After Each | Clean up |
-| After All | Disconnect |
-
----
-
-## 6. Mocking Principles
-
-### When to Mock
-
-| Mock | Don't Mock |
-|------|------------|
-| External APIs | The code under test |
-| Database (unit) | Simple dependencies |
-| Time/random | Pure functions |
-| Network | In-memory stores |
-
-### Mock Types
-
-| Type | Use |
-|------|-----|
-| Stub | Return fixed values |
-| Spy | Track calls |
-| Mock | Set expectations |
-| Fake | Simplified implementation |
-
----
-
-## 7. Test Organization
-
-### Naming
-
-| Pattern | Example |
-|---------|---------|
-| Should behavior | "should return error when..." |
-| When condition | "when user not found..." |
-| Given-when-then | "given X, when Y, then Z" |
-
-### Grouping
-
-| Level | Use |
-|-------|-----|
-| describe | Group related tests |
-| it/test | Individual case |
-| beforeEach | Common setup |
-
----
-
-## 8. Test Data
-
-### Strategies
-
-| Approach | Use |
-|----------|-----|
-| Factories | Generate test data |
-| Fixtures | Predefined datasets |
-| Builders | Fluent object creation |
-
-### Principles
-
-- Use realistic data
-- Randomize non-essential values (faker)
-- Share common fixtures
-- Keep data minimal
-
----
-
-## 9. Best Practices
-
-| Practice | Why |
-|----------|-----|
-| One assert per test | Clear failure reason |
-| Independent tests | No order dependency |
-| Fast tests | Run frequently |
-| Descriptive names | Self-documenting |
-| Clean up | Avoid side effects |
-
----
-
-## 10. Anti-Patterns
-
-| ❌ Don't | ✅ Do |
-|----------|-------|
-| Test implementation | Test behavior |
-| Duplicate test code | Use factories |
-| Complex test setup | Simplify or split |
-| Ignore flaky tests | Fix root cause |
-| Skip cleanup | Reset state |
-
----
-
-> **Remember:** Tests are documentation. If someone can't understand what the code does from the tests, rewrite them.
+> Tests are documentation. If someone cannot tell what the code does from its tests, rewrite them.

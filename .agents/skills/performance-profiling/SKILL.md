@@ -1,22 +1,22 @@
 ---
 name: performance-profiling
-description: Performance profiling principles. Measurement, analysis, and optimization techniques.
-when_to_use: "When diagnosing performance issues, running Lighthouse audits, analyzing bundle size, or optimizing Core Web Vitals."
-allowed-tools: Read, Glob, Grep, Bash
-version: 1.0.0
+description: Performance profiling principles: measure, analyze, then optimize. Covers Core Web Vitals, Lighthouse, bundle analysis, and common bottlenecks. Use when diagnosing slowness, auditing bundle size, or checking Web Vitals.
 ---
 
 # Performance Profiling
 
 > Measure, analyze, optimize - in that order.
 
-## 🔧 Runtime Scripts
+## Measuring in this repo
 
-**Execute these for automated profiling:**
+| Need | How |
+|------|-----|
+| Bundle and chunk sizes | `npm run build` prints per-chunk sizes; vendor chunks are split in `vite.config.ts` |
+| Web Vitals / PWA audit | Build and serve the production artifact (`npm run build && npm run preview`, http://localhost:4173), then run Lighthouse in Chrome DevTools with mobile emulation, or `npx lighthouse http://localhost:4173 --view` |
+| Runtime hot spots | React DevTools Profiler and Chrome Performance panel on the mobile viewport |
+| Offline / service worker | The Playwright offline spec (`tests/e2e/pwa-offline.spec.ts`) |
 
-| Script | Purpose | Usage |
-|--------|---------|-------|
-| `scripts/lighthouse_audit.py` | Lighthouse performance audit | `python scripts/lighthouse_audit.py https://example.com` |
+Measure the **production** build: the dev server serves unbundled modules and no service worker.
 
 ---
 

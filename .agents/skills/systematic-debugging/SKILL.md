@@ -1,111 +1,77 @@
 ---
 name: systematic-debugging
-description: 4-phase systematic debugging methodology with root cause analysis and evidence-based verification. Use when debugging complex issues.
-when_to_use: "When debugging complex issues, performing root cause analysis, or using evidence-based problem solving. Use with /debug workflow."
-allowed-tools: Read, Glob, Grep
-version: 1.0.0
+description: Four-phase root-cause debugging (reproduce, isolate, understand, fix and verify). Use for bugs, errors, crashes, "not working" reports, flaky tests, or unexpected behavior, before changing any code.
 ---
 
 # Systematic Debugging
 
-> Source: obra/superpowers
+> Adapted from obra/superpowers. Understand the problem before solving it; never fix by guessing.
 
-## Overview
-This skill provides a structured approach to debugging that prevents random guessing and ensures problems are properly understood before solving.
+The scope is the symptom the user described. Ask for the exact error, reproduction steps, and expected vs actual behavior if they are missing.
 
-## 4-Phase Debugging Process
+## Phase 1: Reproduce
 
-### Phase 1: Reproduce
-Before fixing, reliably reproduce the issue.
+Reliably reproduce the issue before touching code.
 
 ```markdown
-## Reproduction Steps
-1. [Exact step to reproduce]
-2. [Next step]
-3. [Expected vs actual result]
+## Reproduction steps
+1. <exact step>
+2. <next step>
+3. Expected: <...>  Actual: <...>
 
-## Reproduction Rate
-- [ ] Always (100%)
-- [ ] Often (50-90%)
-- [ ] Sometimes (10-50%)
-- [ ] Rare (<10%)
+## Reproduction rate
+Always / often / sometimes / rare
 ```
 
-### Phase 2: Isolate
-Narrow down the source.
+Prefer a failing automated test as the reproduction (`npx vitest run <file>`; for UI, a Playwright spec).
+
+## Phase 2: Isolate
+
+- When did it start, and what changed (`git log --oneline -20`, `git diff`)?
+- Does it fail in every viewport, browser, or data state?
+- What is the smallest input or change that triggers it?
+
+## Phase 3: Understand
+
+Find the root cause, not the symptom. Form 2-3 hypotheses ordered by likelihood, test each with evidence, eliminate. Use the 5 Whys until the answer is something you can change.
+
+## Phase 4: Fix and verify
+
+- [ ] The bug no longer reproduces (re-run the Phase 1 reproduction)
+- [ ] A regression test now covers it
+- [ ] Related behavior still works (`npm run lint`, `npm run typecheck`, `npm test`; e2e for UI or persistence)
+- [ ] Similar code paths were checked
+
+Follow the `verify-changes` skill for the exact commands.
+
+## Local-first PWA hot spots in this repo
+
+| Symptom | Look at first |
+|---|---|
+| Data missing or stale after reload | Dexie live queries (`dexie-react-hooks`), the transaction in the repository (`src/db/`), `startSession` allowing only one `in_progress` session |
+| Works in dev, fails in the production build | Service worker caching (`vite-plugin-pwa`), chunk splitting in `vite.config.ts`; reproduce with `npm run build && npm run preview` |
+| Wrong date or "yesterday" bugs | Dates are local `YYYY-MM-DD` strings (`src/lib/date.ts`), never UTC |
+| Import/restore rejected | `BACKUP_SCHEMA_VERSION` and `BACKUP_MIGRATIONS` in `src/features/backup/backup.ts` |
+| Rest timer resets on navigation | `RestTimerProvider` must stay mounted above the router |
+| E2E hangs or "blocked" on IndexedDB | The test must wait for the app to create/upgrade its own DB before seeding (`tests/e2e/helpers.ts`) |
+
+## Report format
 
 ```markdown
-## Isolation Questions
-- When did this start happening?
-- What changed recently?
-- Does it happen in all environments?
-- Can we reproduce with minimal code?
-- What's the smallest change that triggers it?
+## Debug: <issue>
+
+### Symptom
+### Evidence gathered   (error, file, line, what was ruled out)
+### Root cause          (why it happened)
+### Fix                 (what changed)
+### Prevention          (test or validation added)
 ```
 
-### Phase 3: Understand
-Find the root cause, not just symptoms.
+## Anti-patterns
 
-```markdown
-## Root Cause Analysis
-### The 5 Whys
-1. Why: [First observation]
-2. Why: [Deeper reason]
-3. Why: [Still deeper]
-4. Why: [Getting closer]
-5. Why: [Root cause]
-```
-
-### Phase 4: Fix & Verify
-Fix and verify it's truly fixed.
-
-```markdown
-## Fix Verification
-- [ ] Bug no longer reproduces
-- [ ] Related functionality still works
-- [ ] No new issues introduced
-- [ ] Test added to prevent regression
-```
-
-## Debugging Checklist
-
-```markdown
-## Before Starting
-- [ ] Can reproduce consistently
-- [ ] Have minimal reproduction case
-- [ ] Understand expected behavior
-
-## During Investigation
-- [ ] Check recent changes (git log)
-- [ ] Check logs for errors
-- [ ] Add logging if needed
-- [ ] Use debugger/breakpoints
-
-## After Fix
-- [ ] Root cause documented
-- [ ] Fix verified
-- [ ] Regression test added
-- [ ] Similar code checked
-```
-
-## Common Debugging Commands
-
-```bash
-# Recent changes
-git log --oneline -20
-git diff HEAD~5
-
-# Search for pattern
-grep -r "errorPattern" --include="*.ts"
-
-# Check logs
-pm2 logs app-name --err --lines 100
-```
-
-## Anti-Patterns
-
-❌ **Random changes** - "Maybe if I change this..."
-❌ **Ignoring evidence** - "That can't be the cause"
-❌ **Assuming** - "It must be X" without proof
-❌ **Not reproducing first** - Fixing blindly
-❌ **Stopping at symptoms** - Not finding root cause
+| Anti-pattern | Instead |
+|---|---|
+| Random changes ("maybe if I change this...") | Form and test a hypothesis |
+| Ignoring evidence ("that can't be the cause") | Follow the evidence |
+| Fixing without reproducing | Reproduce first |
+| Stopping at the symptom | Keep asking why until the cause is actionable |
