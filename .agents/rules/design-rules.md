@@ -1,44 +1,27 @@
 ---
 name: design-rules
-version: 1.0.0
-priority: P0
+description: Read DESIGN.md before writing or editing UI, and build strictly against its tokens.
 trigger: glob
-globs: "**/*.{tsx,jsx,vue,svelte,css,scss},**/components/**,**/app/**/page.tsx"
+globs: "src/**/*.tsx, src/**/*.css"
 ---
 
-# Design Rules (TIER 2) - AG Kit
+# Design Rules
 
-> Loaded when touching UI files. Design rules live in the specialist agents, NOT here.
+> Applies when touching UI files (components, screens, styles).
 
-## 🛑 GATE: DESIGN.md before any UI code (MANDATORY)
+## Gate: read DESIGN.md before any UI change
 
-Before writing or editing UI (components, pages, styles — web or mobile), a **`DESIGN.md` must exist at the project root**.
+`DESIGN.md` at the repo root is the single source of truth for design tokens and rules. It is mirrored in `src/index.css` `@theme`.
 
-1. **Check** for `DESIGN.md` at the project root.
-2. **If missing:** infer the design direction from the brief, then **create `DESIGN.md` first** (tokens + rationale) following the `design-spec` skill. Do not write UI code until it exists.
-3. **If present:** READ it and build strictly against its tokens. Descriptive names in prose map to token names.
-4. **Keep it in sync** when the visual language changes — it is the single source of truth.
+1. **Read `DESIGN.md`** before writing or editing UI. Build strictly against its tokens; descriptive names in its prose map to token names.
+2. **Keep it in sync.** If the visual language changes, update `DESIGN.md` and `src/index.css` `@theme` together.
+3. A genuinely trivial tweak (one spacing nudge) may proceed, but must still use existing tokens, not new hard-coded values.
 
-> Exception: none for new UI. A genuinely trivial tweak to existing UI (one button color, a spacing nudge) may proceed if a `DESIGN.md` already governs the project. Net-new UI always requires the gate.
+## Where the details are
 
 | Need | Read |
-| ---- | ---- |
-| DESIGN.md format / tokens | `.agents/skills/design-spec/SKILL.md` |
-
----
-
-| Task         | Read                            |
-| ------------ | ------------------------------- |
-| Web UI/UX    | `.agents/agent/frontend-specialist.md` |
-| Mobile UI/UX | `.agents/agent/mobile-developer.md`    |
-
-**These agents contain:**
-
-- Purple Ban (no purple by default — brand/brief override allowed)
-- Template Ban (no standard layouts)
-- Anti-cliché rules
-- Deep Design Thinking protocol
-
-> 🔴 **For design work:** Open and READ the agent file. Rules are there.
-
----
+|---|---|
+| Tokens, layout, components, do's and don'ts | `DESIGN.md` |
+| DESIGN.md token format | `.agents/skills/design-spec/SKILL.md` |
+| UI implementation conventions | `.agents/agents/frontend-specialist.md` |
+| Tailwind v4 conventions | `.agents/skills/tailwind-patterns/SKILL.md` |

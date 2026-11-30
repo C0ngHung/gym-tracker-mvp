@@ -29,7 +29,7 @@ Layering, from the inside out — keep the dependency direction:
 
 - **`src/domain/`** — pure business rules (schedule, progression, rest policy/timer, superset, weight trend, imbalance, check-in…). No React, no Dexie; each has a colocated `.test.ts`. Put new rules here, not in components.
 - **`src/data/`** — the static training program (exercises, session templates as `PrescriptionSlot`s, warm-ups, cardio, nutrition) plus `video-links.json`. Types in `src/types/exercise.types.ts`.
-- **`src/types/log.schema.ts`** — Zod schemas that define the *stored* shapes (`Session`, `SetLog`, `BodyWeight`, `CheckIn`, `Settings`); TS types are inferred from them.
+- **`src/types/log.schema.ts`** — Zod schemas that define the _stored_ shapes (`Session`, `SetLog`, `BodyWeight`, `CheckIn`, `Settings`); TS types are inferred from them.
 - **`src/db/`** — Dexie schema (`db.ts`) and one repository per table. Repos take an optional `db: GymDb = defaultDb` parameter so tests can inject a fresh in-memory database; multi-step writes use `db.transaction`.
 - **`src/features/*`** — UI + hooks per area (session, rest-timer, schedule, body, review, backup, pwa, settings, storage). Data is read with `dexie-react-hooks` live queries via `use*Data` hooks.
 - **`src/routes/`** — thin pages composing features; **`src/components/ui/`** — primitives built on DESIGN.md tokens.
