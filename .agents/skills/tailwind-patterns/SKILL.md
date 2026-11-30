@@ -1,9 +1,6 @@
 ---
 name: tailwind-patterns
-description: Tailwind CSS v4 principles. CSS-first configuration, container queries, modern patterns, design token architecture.
-when_to_use: "When using Tailwind CSS v4, implementing design tokens, container queries, or modern CSS patterns with Tailwind."
-allowed-tools: Read, Write, Edit, Glob, Grep
-version: 1.0.0
+description: Tailwind CSS v4 principles: CSS-first configuration with @theme, design tokens, container queries, and modern patterns. Use when writing or reviewing Tailwind v4 styles, theme tokens, or responsive and container-query layouts.
 ---
 
 # Tailwind CSS Patterns (v4)
