@@ -5,7 +5,7 @@ import { VitePWA } from 'vite-plugin-pwa'
 import { defineConfig } from 'vitest/config'
 
 // Tokens mirrored from DESIGN.md (colors.background / colors.accent).
-const THEME_COLOR = '#0b0d0e'
+const THEME_COLOR = '#0d1117'
 
 // https://vite.dev/config/
 export default defineConfig({

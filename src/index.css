@@ -13,21 +13,21 @@
 @theme {
   /* Only DESIGN.md colors are available — no default Tailwind palette. */
   --color-*: initial;
-  --color-background: #0b0d0e;
-  --color-surface: #14171a;
-  --color-surface-raised: #1d2226;
-  --color-border: #2c333a;
-  --color-border-strong: #6b7781;
-  --color-on-surface: #f2f4f5;
-  --color-on-surface-muted: #9ba6ae;
-  --color-accent: #c6f135;
-  --color-accent-pressed: #a9d116;
-  --color-on-accent: #0b0d0e;
-  --color-timer: #ffb020;
-  --color-on-timer: #0b0d0e;
-  --color-danger: #ff7a6e;
-  --color-on-danger: #0b0d0e;
-  --color-danger-surface: #2a1512;
+  --color-background: #0d1117;
+  --color-surface: #151b23;
+  --color-surface-raised: #1e2631;
+  --color-border: #2a3441;
+  --color-border-strong: #6e7f91;
+  --color-on-surface: #eef2f6;
+  --color-on-surface-muted: #9aa8b7;
+  --color-accent: #34d399;
+  --color-accent-pressed: #10b981;
+  --color-on-accent: #04130c;
+  --color-timer: #fbbf24;
+  --color-on-timer: #0d1117;
+  --color-danger: #fb7185;
+  --color-on-danger: #0d1117;
+  --color-danger-surface: #2c1519;
 
   --font-sans: "Be Vietnam Pro", system-ui, sans-serif;
 
