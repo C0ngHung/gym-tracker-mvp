@@ -9,6 +9,7 @@ import { TodayPage } from '@/routes/TodayPage'
 // (charts, check-in form, backup/import) load on demand; the service worker precaches them all,
 // so they still open offline.
 const BodyPage = lazy(() => import('@/routes/BodyPage').then((module) => ({ default: module.BodyPage })))
+const PreviewPage = lazy(() => import('@/routes/PreviewPage').then((module) => ({ default: module.PreviewPage })))
 const ReviewPage = lazy(() => import('@/routes/ReviewPage').then((module) => ({ default: module.ReviewPage })))
 const SettingsPage = lazy(() => import('@/routes/SettingsPage').then((module) => ({ default: module.SettingsPage })))
 const UiPreview = import.meta.env.DEV
@@ -24,6 +25,7 @@ export default function App() {
             <Route element={<AppLayout />}>
               <Route index element={<TodayPage />} />
               <Route path="session/:id" element={<SessionPage />} />
+              <Route path="preview/:templateId" element={<PreviewPage />} />
               <Route path="body" element={<BodyPage />} />
               <Route path="review" element={<ReviewPage />} />
               <Route path="settings" element={<SettingsPage />} />

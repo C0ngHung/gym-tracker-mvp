@@ -7,8 +7,9 @@ import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import { cardioModes } from '@/data/cardio'
 import { finishSession } from '@/db/sessions.repo'
 import { formatClock, formatRange } from '@/lib/format'
-import type { CardioPlacement, SessionTemplate } from '@/types/exercise.types'
+import type { SessionTemplate } from '@/types/exercise.types'
 import type { Session } from '@/types/log.schema'
+import { placementLabel } from './cardioPlacement'
 import { CooldownChecklist } from './CooldownChecklist'
 import { FinishSessionPanel } from './FinishSessionPanel'
 import { useStopwatch } from './useStopwatch'
@@ -21,12 +22,6 @@ const choiceOptions: readonly { value: CardioChoice; label: string }[] = [
   { value: 'rush10', label: 'Rút gọn 10p' },
   { value: 'skipped', label: 'Bỏ qua' },
 ]
-
-const placementLabel: Record<CardioPlacement, { text: string; tone: 'accent' | 'muted' }> = {
-  recommended: { text: 'Khuyến nghị buổi này', tone: 'accent' },
-  optional: { text: 'Tùy chọn nếu còn sức', tone: 'muted' },
-  none: { text: 'Không bắt buộc ở buổi này', tone: 'muted' },
-}
 
 type CardioBlockProps = {
   session: Session
