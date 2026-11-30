@@ -1,13 +1,6 @@
 ---
 name: web-design-guidelines
-description: Review UI code for Web Interface Guidelines compliance. Use when asked to "review my UI", "check accessibility", "audit design", "review UX", or "check my site against best practices".
-when_to_use: "When auditing web UI for best practices, checking accessibility, or reviewing design against Web Interface Guidelines."
-allowed-tools: Read, Grep, Glob, WebFetch
-version: 1.0.0
-metadata:
-  author: vercel
-  version: "1.0.0"
-  argument-hint: <file-or-pattern>
+description: Review UI code for compliance with the Web Interface Guidelines (accessibility, UX, best practices). Use when asked to review UI, check accessibility, audit design or UX, or check a file or glob against best practices.
 ---
 
 # Web Interface Guidelines
@@ -47,14 +40,15 @@ If no files specified, ask the user which files to review.
 
 | Skill | When to Use |
 |-------|-------------|
-| **[frontend-design](../frontend-design/SKILL.md)** | Before coding - Learn design principles (color, typography, UX psychology) |
-| **web-design-guidelines** (this) | After coding - Audit for accessibility, performance, and best practices |
+| **design-spec** | Before coding - the project's `DESIGN.md` tokens and rationale |
+| **tailwind-patterns** | While coding - Tailwind v4 conventions |
+| **web-design-guidelines** (this) | After coding - audit for accessibility, performance, and best practices |
 
 ## Design Workflow
 
 ```
-1. DESIGN   → Read frontend-design principles
-2. CODE     → Implement the design
-3. AUDIT    → Run web-design-guidelines review ← YOU ARE HERE
-4. FIX      → Address findings from audit
+1. DESIGN   -> Read DESIGN.md (design-spec)
+2. CODE     -> Implement against the tokens
+3. AUDIT    -> Run web-design-guidelines review  <- YOU ARE HERE
+4. FIX      -> Address findings from the audit
 ```

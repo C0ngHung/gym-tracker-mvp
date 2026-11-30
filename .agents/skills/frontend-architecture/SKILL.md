@@ -1,15 +1,12 @@
 ---
 name: frontend-architecture
-description: How to organize frontend code — separation of concerns (UI / logic / data / type), file responsibility, state tiers, API services, schema validation, and framework conventions for React/Next and Vue. Structural rules, not visual design.
-when_to_use: "When structuring a frontend codebase or reviewing how frontend code is organized — where logic, API calls, state, types, and validation should live; component vs hook/composable boundaries; Next.js server/client split; Vue Composition API. NOT for visual design (use frontend-design) and NOT for React/Next performance rules (use nextjs-react-expert)."
-allowed-tools: Read, Write, Edit, Glob, Grep
-version: 1.0.0
+description: How to organize frontend code - separation of concerns (UI / logic / data / types / validation), file responsibility and size, state tiers, data access, schema validation, naming, and props. Use when structuring a feature or reviewing where logic, data access, state, types, and validation should live. Structural rules only, not visual design or performance.
 ---
 
 # Frontend Architecture
 
 > How to organize frontend code so it scales. Separation of concerns over file-type folders.
-> Applies to React/Next and Vue. For directory layout, follow [app-builder](../app-builder/scaffolding.md). For visual design, see [frontend-design](../frontend-design/SKILL.md). For React/Next performance, see [nextjs-react-expert](../nextjs-react-expert/SKILL.md).
+> Applies to React (this repo is a Vite SPA). For performance rules see `react-performance`; for tokens and visuals see `design-spec` and `tailwind-patterns`.
 
 ---
 
@@ -19,13 +16,14 @@ Split code into four layers by responsibility. A unit of code does ONE of these,
 
 | Layer | Holds | Lives in |
 |-------|-------|----------|
-| **UI** | Rendering, markup, presentational state | `components/` |
-| **Logic** | State, effects, data transforms, reusable UI logic | `hooks/` (React) · `composables/` (Vue) |
-| **Data** | API calls, fetch/axios, cache keys | `lib/` / service files (`*.api.ts`) |
-| **Type** | TypeScript types, domain models | `types.ts` / `*.types.ts` |
-| **Validation** | Form/data schemas | `*.schema.ts` (zod/yup/valibot) |
+| **UI** | Rendering, markup, presentational state | `components/`, `features/<area>/` components |
+| **Logic** | State, effects, data transforms, reusable UI logic | `features/<area>/` hooks |
+| **Rules** | Pure business rules (schedule, progression, rest, ...) | `src/domain/` (framework-free, colocated `.test.ts`) |
+| **Data** | Persistence, queries, transactions | `src/db/` Dexie repositories |
+| **Type** | TypeScript types, domain models | derived from Zod schemas in `src/types/log.schema.ts` |
+| **Validation** | Stored-shape and form schemas | Zod (`*.schema.ts`) |
 
-> **Directory layout** (top-level folders) follows the project's scaffolding skill — do not invent a competing structure here. This skill is about *which layer code belongs to*, not where the folders sit.
+> **Directory layout** is defined in `AGENTS.md` (`routes/` -> `features/<area>/` -> `domain/` and `db/` -> `types/`); dependencies point downward. This skill is about *which layer code belongs to*, not where folders sit.
 
 ---
 
@@ -37,8 +35,8 @@ One clear responsibility per file. Size is a **signal, not a hard limit** — a 
 |-----------|-------------------|
 | UI component | 80–180 lines |
 | Page / screen | 100–220 lines |
-| Hook / composable | 40–150 lines |
-| API service | 50–200 lines |
+| Hook | 40–150 lines |
+| Repository | 50–200 lines |
 | Type / schema | flexible |
 
 Split a file when it mixes UI + API + business logic + validation + state. Don't split a coherent file just to hit a number.
@@ -47,102 +45,93 @@ Split a file when it mixes UI + API + business logic + validation + state. Don't
 
 ## 3. Components render UI; logic goes elsewhere
 
-Components should primarily render. Push fetching/state/transforms into a hook or composable.
+Components should primarily render. Push data access, state, and transforms into a hook (or `src/domain/` for pure rules).
 
 ```tsx
 // ❌ Component owns the data layer
-function ProductList() {
-  const [products, setProducts] = useState([])
-  useEffect(() => { fetch('/api/products').then(r => r.json()).then(setProducts) }, [])
+function SessionView({ id }: { id: string }) {
+  const [session, setSession] = useState<Session>()
+  useEffect(() => { db.sessions.get(id).then(setSession) }, [id])
   return <div>{/* render */}</div>
 }
 
-// ✅ Component renders; logic lives in a hook
-function ProductList() {
-  const { products, isLoading } = useProducts()
-  if (isLoading) return <Loading />
+// ✅ Component renders; logic lives in a hook backed by a Dexie live query
+function SessionView({ id }: { id: string }) {
+  const data = useSessionData(id) // undefined = loading, null = not found
+  if (data === undefined) return <Loading />
   return <div>{/* render */}</div>
 }
 ```
 
 - Custom hooks must start with `use`.
-- A component calling an API directly is acceptable only for the smallest one-off cases.
+- A component touching `db` directly is acceptable only for the smallest one-off cases; go through a repository.
 
 ---
 
-## 4. Next.js — Server Components by default
+## 4. Layering in this repo (Vite SPA)
 
-In the App Router, `page.tsx` and `layout.tsx` are Server Components. Reach for `"use client"` only when you actually need the client.
+| Layer | Rule |
+|-------|------|
+| `routes/` | Thin pages: compose feature components, no business logic |
+| `features/<area>/` | Components and data hooks for one area (session, rest-timer, schedule, body, review, backup, pwa, settings, storage) |
+| `domain/` | Pure rules, no React, no Dexie; every file has a colocated test |
+| `db/` | Repositories. Take an injectable `db: GymDb = defaultDb` as the last argument; multi-table writes use a Dexie transaction |
+| `types/` | Zod schemas are the source of truth; TS types derive from them |
 
-| Server Component | Client Component |
-|------------------|------------------|
-| Fetch data, read DB/API | Form, modal, dropdown |
-| Handle secret tokens | Event handlers, animation |
-| Render static/semi-static layout | `useState`/`useEffect`, browser APIs (`window`, `localStorage`) |
-
-Keep client components small. Don't `"use client"` a whole page for one interactive button — extract the button into its own client component and keep the page a Server Component.
-
----
-
-## 5. Vue — Composition API + composables
-
-For full production apps, prefer the Composition API with `<script setup>` Single File Components. (Options API is fine for simple cases / progressive enhancement.)
-
-- `components/` → UI
-- `composables/` → reusable pure logic (`useX`)
-- service files → API calls
-
-Use a composable for reusable pure logic; use a component when reusing both logic and layout.
+- Put logic in `domain/`, not in components.
+- `RestTimerProvider` is mounted above the router so the timer survives navigation; do not move it.
+- Today and Session routes are in the main bundle (gym-floor hot path); Body, Review, and Settings are `lazy`.
+- There is no server: no data fetching layer, no server/client component split.
 
 ---
 
-## 6. State — start local, escalate only when needed
+## 5. State — start local, escalate only when needed
 
 | Need | Use |
 |------|-----|
-| Component-internal state | `useState` / `ref` |
-| Reusable state/logic in one feature | custom hook / composable |
-| Shared UI state in a subtree | Context (React) / `provide`-`inject` (Vue) |
-| Cross-app, complex, persisted | Zustand / Pinia / Redux |
-| Server state / API cache | TanStack Query (react-query) / similar |
+| Component-internal state | `useState` |
+| Reusable state/logic in one feature | custom hook |
+| Shared UI state in a subtree | Context (e.g. `RestTimerProvider`) |
+| Persisted data | Dexie live queries via `dexie-react-hooks` (the database is the store) |
 
-Don't reach for global state (or Redux) on day one of a small app. Server state belongs in a query library, not a global store.
+Don't add a global state library for a small app. Persisted data belongs in IndexedDB behind a repository, not copied into a store.
 
 ---
 
-## 7. API in service files
+## 6. Data access in repositories
 
-Never scatter raw `fetch`/`axios` across components.
+Never scatter raw `db.table` calls across components.
 
 ```ts
-// user.api.ts
-export async function getUsers() {
-  const res = await http.get('/users')
-  return res.data
+// src/db/sessions.repo.ts - db is injectable so tests can pass a fresh GymDb
+export async function getSession(id: string, db: GymDb = defaultDb) {
+  return db.sessions.get(id)
 }
 
-// useUsers.ts
-export function useUsers() {
-  return useQuery({ queryKey: ['users'], queryFn: getUsers })
+// features/session/useSessionData.ts - a live query re-renders when the data changes
+export function useSessionData(sessionId: string) {
+  return useLiveQuery(async () => {
+    const session = await getSession(sessionId)
+    return session ? { session, setLogs: await getSessionSetLogs(sessionId) } : null
+  }, [sessionId])
 }
 ```
 
-Always handle loading, error, and empty states explicitly.
+Always handle loading (`undefined` while the live query resolves), error, and empty states explicitly.
 
 ---
 
-## 8. Forms validate against a schema
+## 7. Forms validate against a schema
 
 Don't inline long validation inside a component.
 
-- React/Next: react-hook-form + zod (or yup)
-- Vue: vee-validate + zod/yup
+- Zod schemas are the source of truth (`src/types/log.schema.ts`); validate at boundaries (forms, backup import) with `safeParse`.
 
 Keep schemas in `*.schema.ts` next to the form they validate.
 
 ---
 
-## 9. Naming
+## 8. Naming
 
 Descriptive, not cryptic. Context from the folder is allowed, but lean explicit.
 
@@ -155,7 +144,7 @@ Descriptive, not cryptic. Context from the folder is allowed, but lean explicit.
 
 ---
 
-## 10. Props
+## 9. Props
 
 Type props explicitly. When a component takes many related fields, pass the object, not a scatter of primitives.
 
@@ -169,7 +158,7 @@ type ProductCardProps = { product: Product; onSelect?: (p: Product) => void }
 
 ---
 
-## 11. Anti "god component"
+## 10. Anti "god component"
 
 Split a component when it shows these tells:
 
@@ -193,7 +182,7 @@ Page
 
 ---
 
-## 12. Tailwind class hygiene
+## 11. Tailwind class hygiene
 
 - If a `className` runs past ~5–8 logical groups, extract a component.
 - Repeated patterns → a reusable component or variant helper.
@@ -210,7 +199,7 @@ const cardClassName = cn(
 
 ---
 
-## 13. TypeScript
+## 12. TypeScript
 
 - Enable `strict: true`.
 - Avoid `any`.
@@ -220,20 +209,20 @@ const cardClassName = cn(
 
 ---
 
-## 14. Minimum testing
+## 13. Minimum testing
 
 Don't test everything up front; do cover:
 
 - utilities → unit tests
-- important hooks/composables → unit tests
+- important hooks → unit tests
 - main forms → validation tests
 - critical flows → e2e
 
-Colocate (`useBooking.test.ts` next to `useBooking.ts`) or keep `tests/unit` + `tests/e2e` — pick one and stay consistent.
+Colocate unit tests (`useBooking.test.ts` next to `useBooking.ts`); e2e specs live in `tests/e2e`.
 
 ---
 
-## 15. Accessibility floor
+## 14. Accessibility floor
 
 - Use `<button>` for actions, not `<div onClick>`.
 - Every input has a label; every image has `alt`.
@@ -242,4 +231,4 @@ Colocate (`useBooking.test.ts` next to `useBooking.ts`) or keep `tests/unit` + `
 
 ---
 
-> **Remember:** one file = one responsibility · UI doesn't own logic · logic → hook/composable · API → service · validation → schema · types separate · Next is server-first · Vue is composable-first. Directory structure comes from the scaffolding skill, not from here.
+> **Remember:** one file = one responsibility · UI doesn't own logic · logic → hook or `domain/` · data → repository · validation → Zod schema · types derive from schemas.
